@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weather App</title>
+  <meta name="description" content="Search any city for current weather and a 5-day forecast, powered by the OpenWeatherMap API.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-default">
+  <main class="app">
+    <header class="top">
+      <h1>Weather</h1>
+      <button id="unit-toggle" class="unit-toggle" type="button" aria-label="Switch temperature units">°F</button>
+    </header>
+
+    <form id="search-form" class="search" role="search">
+      <label for="city-input" class="visually-hidden">City</label>
+      <input id="city-input" type="text" placeholder="Search a city, e.g. Brooklyn" autocomplete="off" required>
+      <button type="submit" class="primary">Search</button>
+      <button id="locate-btn" type="button" class="icon-btn" title="Use my location" aria-label="Use my location">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+      </button>
+    </form>
+
+    <div id="recent" class="recent" aria-label="Recent searches"></div>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+
+    <section id="current" class="card current hidden" aria-labelledby="city-name">
+      <div class="current-head">
+        <div>
+          <h2 id="city-name"></h2>
+          <p id="local-time" class="muted"></p>
+        </div>
+        <img id="current-icon" class="current-icon" alt="" width="100" height="100">
+      </div>
+      <div class="current-main">
+        <span id="current-temp" class="big-temp"></span>
+        <span id="current-desc" class="desc"></span>
+      </div>
+      <dl class="details">
+        <div><dt>Feels like</dt><dd id="feels-like"></dd></div>
+        <div><dt>Humidity</dt><dd id="humidity"></dd></div>
+        <div><dt>Wind</dt><dd id="wind"></dd></div>
+        <div><dt>High / Low</dt><dd id="high-low"></dd></div>
+      </dl>
+    </section>
+
+    <section id="forecast-section" class="card hidden" aria-labelledby="forecast-title">
+      <h2 id="forecast-title" class="section-title">5-day forecast</h2>
+      <ul id="forecast" class="forecast"></ul>
+    </section>
+
+    <footer class="footer">
+      <span>Data from <a href="https://openweathermap.org/" target="_blank" rel="noopener">OpenWeatherMap</a></span>
+      <button id="change-key" type="button" class="link-btn">Change API key</button>
+    </footer>
+  </main>
+
+  <dialog id="key-dialog" class="key-dialog">
+    <form id="key-form" method="dialog">
+      <h2>Add your OpenWeatherMap API key</h2>
+      <p class="muted">
+        Get a free key at <a href="https://home.openweathermap.org/api_keys" target="_blank" rel="noopener">openweathermap.org</a>.
+        It's saved only in this browser.
+      </p>
+      <label for="key-input" class="visually-hidden">API key</label>
+      <input id="key-input" type="text" placeholder="Paste your API key" autocomplete="off" spellcheck="false" required>
+      <div class="dialog-actions">
+        <button type="button" id="key-cancel">Cancel</button>
+        <button type="submit" class="primary">Save key</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Optional local config with your key (git-ignored). See config.example.js -->
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

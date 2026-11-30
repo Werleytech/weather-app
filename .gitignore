@@ -1,0 +1,9 @@
+# Local API key — never commit this
+config.js
+.env
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
