@@ -2,7 +2,7 @@
 
 A responsive weather app that shows current conditions and a 5-day forecast for any city, using the [OpenWeatherMap API](https://openweathermap.org/api).
 
-**Live demo:** https://werleytech.github.io/weather-app/
+**Live demo:** _coming soon on Vercel_
 
 <!-- Add a screenshot: save one as screenshot.png in this folder and uncomment the line below -->
 <!-- ![Weather App screenshot](screenshot.png) -->
@@ -24,6 +24,7 @@ A responsive weather app that shows current conditions and a 5-day forecast for 
 - OpenWeatherMap Current Weather and 5-Day Forecast APIs
 - `fetch` with `async`/`await`, and the browser Geolocation API
 - `localStorage` for settings and recent searches
+- A Vercel serverless function (`api/weather.js`) that keeps the API key on the server
 
 ## Run it locally
 
@@ -50,10 +51,18 @@ A responsive weather app that shows current conditions and a 5-day forecast for 
 
 ## API key safety
 
-The key is never stored in the repository. Since this is a front-end-only app, any key used in the browser is visible to that user, so the live demo asks each visitor for their own key rather than shipping one.
+The API key is never in the code or the repository.
+
+- **Deployed:** the front end calls `/api/weather`, a serverless function on Vercel. The function reads the key from an environment variable (`OPENWEATHER_API_KEY`), adds it to the request, and forwards it to OpenWeatherMap. The browser never sees the key. The function only allows the two endpoints the app uses and caches results for 10 minutes to save API calls.
+- **Locally:** use `config.js` (git-ignored) or paste a key into the app, as described above.
+
+## Deploy your own
+
+1. Import this repo into [Vercel](https://vercel.com/new). No build settings are needed.
+2. In the project's **Settings → Environment Variables**, add `OPENWEATHER_API_KEY` with your key.
+3. Redeploy.
 
 ## Possible next steps
 
 - Hourly forecast chart for the next 24 hours
 - City autocomplete with the OpenWeatherMap Geocoding API
-- A small backend proxy to hide the API key

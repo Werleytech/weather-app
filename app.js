@@ -1,7 +1,9 @@
 // Weather App — current conditions + 5-day forecast from the OpenWeatherMap API.
 
 const API_BASE = "https://api.openweathermap.org/data/2.5";
-const ICON_URL = (code) => `https://openweathermap.org/img/wn/${code}@2x.png`;
+const PROXY_URL = "/api/weather";
+const DEFAULT_CITY = "New York";
+const ICON_URL =(code) => `https://openweathermap.org/img/wn/${code}@2x.png`;
 
 const STORAGE = {
   key: "weather-app:api-key",
@@ -89,19 +91,38 @@ function saveKey(key) {
 // ---------- Fetching ----------
 class WeatherError extends Error {}
 
+// Two ways to reach OpenWeatherMap:
+//  1. With a local key (config.js or one saved in this browser), call the API directly.
+//  2. Otherwise, call our own serverless proxy (api/weather.js on Vercel), which adds
+//     the key on the server so it never reaches the browser.
 async function request(endpoint, params) {
   const key = getApiKey();
-  if (!key) {
-    askForKey();
-    throw new WeatherError("Add an OpenWeatherMap API key to search.");
+  let res;
+
+  if (key) {
+    // Always fetch metric; unit conversion happens on display so toggling is instant.
+    const query = new URLSearchParams({ ...params, units: "metric", appid: key });
+    res = await fetch(`${API_BASE}/${endpoint}?${query}`);
+  } else {
+    const query = new URLSearchParams({ ...params, endpoint });
+    try {
+      res = await fetch(`${PROXY_URL}?${query}`);
+    } catch {
+      res = null;
+    }
+    // No proxy here (e.g. opened as a local file or on GitHub Pages): fall back to asking for a key.
+    const isJson = res && (res.headers.get("content-type") || "").includes("application/json");
+    if (!res || !isJson || res.status === 503) {
+      askForKey();
+      throw new WeatherError("Add an OpenWeatherMap API key to search.");
+    }
   }
-  // Always fetch metric; unit conversion happens on display so toggling is instant.
-  const query = new URLSearchParams({ ...params, units: "metric", appid: key });
-  const res = await fetch(`${API_BASE}/${endpoint}?${query}`);
 
   if (res.status === 401) {
     throw new WeatherError(
-      "That API key was rejected. New keys can take up to 2 hours to activate — or click “Change API key”."
+      key
+        ? "That API key was rejected. New keys can take up to 2 hours to activate — or click “Change API key”."
+        : "The weather service rejected the server's API key. Try again later."
     );
   }
   if (res.status === 404) throw new WeatherError("City not found. Check the spelling and try again.");
@@ -330,10 +351,5 @@ els.keyCancel.addEventListener("click", () => els.keyDialog.close());
 renderUnitToggle();
 renderRecent();
 
-if (!getApiKey()) {
-  setStatus("Add your OpenWeatherMap API key to get started.");
-  askForKey();
-} else {
-  const lastCity = store.get(STORAGE.lastCity);
-  if (lastCity) searchCity(lastCity);
-}
+// Show a city right away so visitors see the app working without typing anything.
+searchCity(store.get(STORAGE.lastCity) || DEFAULT_CITY);
